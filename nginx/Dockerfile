@@ -8,6 +8,8 @@ RUN apk update && apk upgrade \
     && tar -xzf nginx-1.23.3.tar.gz
 WORKDIR /nginx-1.23.3
 
+ENV CFLAGS=-Wno-nonnull
+
 RUN ./configure \
     --prefix=/nginx \
     --user=nginx \
