@@ -32,5 +32,5 @@ def test_addition():
     """Простой тест для проверки работы pytest"""
     assert 1 + 1 == 2
 
-if name == "main":
+if __name__ == "__main__":
     pytest.main([file, "-v"])
