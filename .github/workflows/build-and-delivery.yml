@@ -1,0 +1,51 @@
+name: Build and Delivery
+
+on:
+  workflow_run:
+    workflows: ["Test Python App"]
+    types: [completed]
+    branches: [main]
+
+jobs:
+  build-backend:
+    runs-on: ubuntu-latest
+    
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      
+    - name: Login to Docker Hub
+      uses: docker/login-action@v3
+      with:
+        username: ${{ vars.DOCKERHUB_USERNAME }}
+        password: ${{ secrets.DOCKERHUB_TOKEN }}
+        
+    - name: Build and push Backend image
+      uses: docker/build-push-action@v6
+      with:
+        context: ./backend
+        push: true
+        tags: ${{ vars.DOCKERHUB_USERNAME }}/lab5-backend:latest
+        
+  build-nginx:
+    runs-on: ubuntu-latest
+    needs: build-backend
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      
+    - name: Login to Docker Hub
+      uses: docker/login-action@v3
+      with:
+        username: ${{ vars.DOCKERHUB_USERNAME }}
+        password: ${{ secrets.DOCKERHUB_TOKEN }}
+        
+    - name: Build and push Nginx image
+      uses: docker/build-push-action@v6
+      with:
+        context: ./nginx
+        push: true
+        tags: ${{ vars.DOCKERHUB_USERNAME }}/lab5-nginx:latest
